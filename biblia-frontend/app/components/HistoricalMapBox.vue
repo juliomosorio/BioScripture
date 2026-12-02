@@ -27,6 +27,8 @@ onMounted(async () => {
     const L = (await import('leaflet')).default
     await import('leaflet/dist/leaflet.css')
 
+    // Si el panel se ocultó mientras cargaba leaflet (p. ej. al activar el modo lectura), no hay nada que dibujar.
+    if (!document.getElementById('biblical-map')) return
     const map = L.map('biblical-map', { attributionControl: false })
     
     // Nueva capa base de CARTO (Más limpia, con nombres internacionales/español)

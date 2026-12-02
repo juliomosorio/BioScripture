@@ -42,6 +42,17 @@
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.004 2C6.478 2 2 6.477 2 12.002c0 2.045.596 3.995 1.7 5.65L2 22l4.44-1.65a9.96 9.96 0 005.564 1.65h.004c5.525 0 10.002-4.478 10.002-10.002C22 6.477 17.53 2 12.004 2zm0 18.156a8.16 8.16 0 01-4.156-1.14l-.298-.177-3.06 1.137 1.155-3.008-.194-.31a8.14 8.14 0 01-1.25-4.356c0-4.502 3.663-8.165 8.166-8.165 4.502 0 8.165 3.663 8.165 8.165 0 4.503-3.663 8.166-8.165 8.166z"/></svg>
         </a>
 
+        <button
+          @click="toggleFav(character.id)"
+          :aria-label="fav ? 'Quitar de favoritos' : 'Guardar en favoritos'"
+          :title="fav ? 'Quitar de favoritos' : 'Guardar en favoritos'"
+          class="absolute top-5 right-20 z-20 w-11 h-11 flex items-center justify-center rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white hover:bg-white/25 transition-colors"
+        >
+          <ClientOnly>
+            <svg class="w-5 h-5" :class="fav ? 'text-red-400' : ''" :fill="fav ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+          </ClientOnly>
+        </button>
+
         <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-8">
           <span class="text-gold-300 font-bold tracking-widest uppercase text-sm mb-4 block">
             {{ character.era }}
@@ -58,7 +69,7 @@
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 relative">
 
-          <aside class="lg:col-span-3">
+          <aside v-if="!reader.focus" class="lg:col-span-3">
             <div class="sticky top-24 space-y-8">
 
               <div class="bg-surface p-6 rounded-2xl shadow-sm border border-line">
@@ -100,8 +111,22 @@
             </div>
           </aside>
 
-          <article class="lg:col-span-6">
-            <div class="prose prose-lg lg:prose-xl max-w-none prose-headings:font-serif prose-headings:text-ink prose-p:text-ink-soft prose-a:text-brand-600">
+          <article :class="reader.focus ? 'lg:col-span-12 max-w-3xl mx-auto w-full' : 'lg:col-span-6'">
+            <ClientOnly>
+              <div class="flex flex-wrap items-center gap-2 mb-6 p-2 bg-surface border border-line rounded-2xl text-sm font-bold text-ink-soft">
+                <template v-if="speech.supported">
+                  <button v-if="speech.status.value === 'idle'" @click="speech.play(character.story_sections || [])" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 transition-colors">&#9654; Escuchar</button>
+                  <button v-else-if="speech.status.value === 'playing'" @click="speech.pause()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 transition-colors">&#10074;&#10074; Pausa</button>
+                  <button v-else @click="speech.resume()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 transition-colors">&#9654; Seguir</button>
+                  <button v-if="speech.status.value !== 'idle'" @click="speech.stop()" class="px-3 py-1.5 rounded-xl border border-line hover:bg-parchment-soft transition-colors">&#9632; Detener</button>
+                </template>
+                <span class="flex-1"></span>
+                <button @click="smaller" :disabled="reader.size === 0" aria-label="Letra más pequeña" class="px-3 py-1.5 rounded-xl border border-line hover:bg-parchment-soft disabled:opacity-40 transition-colors">A&minus;</button>
+                <button @click="bigger" :disabled="reader.size === 3" aria-label="Letra más grande" class="px-3 py-1.5 rounded-xl border border-line hover:bg-parchment-soft disabled:opacity-40 transition-colors">A+</button>
+                <button @click="toggleFocus" :class="reader.focus ? 'bg-gold-400 text-ink-fixed border-gold-400' : 'border-line hover:bg-parchment-soft'" class="px-3 py-1.5 rounded-xl border transition-colors">Modo lectura</button>
+              </div>
+            </ClientOnly>
+            <div :class="sizeClass" class="prose max-w-none prose-headings:font-serif prose-headings:text-ink prose-p:text-ink-soft prose-a:text-brand-600">
               <div v-for="(section, index) in character.story_sections" :key="index" class="mb-12">
                 <h2 class="font-extrabold text-ink tracking-tight">{{ section.heading }}</h2>
                 <p class="leading-relaxed text-ink-soft whitespace-pre-line">
@@ -115,7 +140,7 @@
             </ClientOnly>
           </article>
 
-          <aside class="lg:col-span-3">
+          <aside v-if="!reader.focus" class="lg:col-span-3">
             <div class="sticky top-24 space-y-6">
               <h3 class="font-bold text-ink-faint uppercase tracking-widest text-xs mb-4">Análisis Bíblico</h3>
 
@@ -163,6 +188,11 @@ const { data: summary } = await useFetch(`${config.public.apiBase}/characters/su
 })
 
 const { markRead } = useReadProgress()
+const { isFavorite, toggle: toggleFav } = useFavorites()
+const fav = computed(() => isFavorite(characterId))
+const { state: reader, bigger, smaller, toggleFocus, sizeClass } = useReader()
+const speech = useSpeech()
+onBeforeUnmount(() => speech.stop())
 watch(character, (c) => {
   if (c) markRead(characterId)
 }, { immediate: true })

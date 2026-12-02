@@ -8,9 +8,10 @@
             <BrandLogo :size="34" />
           </NuxtLink>
 
-          <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-ink-soft">
+          <div class="hidden lg:flex items-center gap-6 text-sm font-semibold text-ink-soft">
             <NuxtLink to="/" class="hover:text-brand-600 transition-colors">Inicio</NuxtLink>
             <NuxtLink to="/cronologia" class="hover:text-brand-600 transition-colors">Cronología</NuxtLink>
+            <NuxtLink to="/colecciones" class="hover:text-brand-600 transition-colors">Colecciones</NuxtLink>
             <NuxtLink to="/quiz" class="hover:text-brand-600 transition-colors">Quiz</NuxtLink>
             <NuxtLink to="/logros" class="hover:text-brand-600 transition-colors">Logros</NuxtLink>
             <button @click="goRandom" :disabled="randomLoading" class="hover:text-brand-600 transition-colors disabled:opacity-50 flex items-center gap-1.5">
@@ -25,24 +26,27 @@
               </button>
             </form>
 
-            <button @click="toggleTheme" class="ml-1 p-2 rounded-full text-ink-faint hover:text-brand-600 hover:bg-parchment-soft transition-colors" :aria-label="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" :title="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+            <NuxtLink to="/favoritos" class="p-2 rounded-full text-ink-faint hover:text-brand-600 hover:bg-parchment-soft transition-colors" aria-label="Favoritos" title="Favoritos">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            </NuxtLink>
+            <button @click="toggleTheme" class="p-2 rounded-full text-ink-faint hover:text-brand-600 hover:bg-parchment-soft transition-colors" :aria-label="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'" :title="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
               <svg v-if="!isDark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
               <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
             </button>
           </div>
 
-          <button @click="toggleTheme" class="md:hidden p-2 text-ink-soft hover:text-brand-600 transition-colors" :aria-label="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+          <button @click="toggleTheme" class="lg:hidden p-2 text-ink-soft hover:text-brand-600 transition-colors" :aria-label="isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
             <svg v-if="!isDark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
             <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
           </button>
 
-          <button @click="mobileOpen = !mobileOpen" class="md:hidden p-2 text-ink-soft hover:text-brand-600 transition-colors" aria-label="Abrir menú">
+          <button @click="mobileOpen = !mobileOpen" class="lg:hidden p-2 text-ink-soft hover:text-brand-600 transition-colors" aria-label="Abrir menú">
             <svg v-if="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
 
-        <div v-if="mobileOpen" class="md:hidden pb-6 space-y-4">
+        <div v-if="mobileOpen" class="lg:hidden pb-6 space-y-4">
           <form @submit.prevent="submitSearch" class="relative">
             <input v-model="navSearch" type="text" placeholder="Buscar personaje..." class="w-full bg-surface border border-line rounded-full py-2 pl-4 pr-10 text-sm focus:ring-2 focus:ring-brand-400 focus:outline-none" />
             <button type="submit" class="absolute right-3 top-2.5 text-ink-faint">
@@ -51,6 +55,8 @@
           </form>
           <NuxtLink to="/" @click="mobileOpen = false" class="block font-semibold text-ink-soft hover:text-brand-600">Inicio</NuxtLink>
           <NuxtLink to="/cronologia" @click="mobileOpen = false" class="block font-semibold text-ink-soft hover:text-brand-600">Cronología</NuxtLink>
+          <NuxtLink to="/colecciones" @click="mobileOpen = false" class="block font-semibold text-ink-soft hover:text-brand-600">Colecciones</NuxtLink>
+          <NuxtLink to="/favoritos" @click="mobileOpen = false" class="block font-semibold text-ink-soft hover:text-brand-600">Favoritos</NuxtLink>
           <NuxtLink to="/quiz" @click="mobileOpen = false" class="block font-semibold text-ink-soft hover:text-brand-600">Quiz</NuxtLink>
           <NuxtLink to="/logros" @click="mobileOpen = false" class="block font-semibold text-ink-soft hover:text-brand-600">Logros</NuxtLink>
           <button @click="goRandom" :disabled="randomLoading" class="block font-semibold text-ink-soft hover:text-brand-600 disabled:opacity-50">

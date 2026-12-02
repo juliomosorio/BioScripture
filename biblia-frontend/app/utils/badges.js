@@ -37,6 +37,17 @@ export function buildBadgeDefs(summary = []) {
     })
   }
 
+  // Un logro por colección temática completa.
+  for (const col of COLLECTIONS) {
+    const ids = resolveCollection(col, summary).map((m) => m.id)
+    if (ids.length < 3) continue
+    defs.push({
+      id: `col-${col.slug}`, title: col.title, desc: `Completa la colección «${col.title}».`, tier: 'silver',
+      check: (c) => ids.every((id) => c.readIds.has(id)),
+      progress: (c) => ({ cur: ids.filter((id) => c.readIds.has(id)).length, max: ids.length }),
+    })
+  }
+
   defs.push(
     counter('quiz-1', 'Primer quiz', 'Completa un quiz.', 'bronze', 1, (c) => c.stats.quizzesPlayed),
     counter('quiz-5', 'Jugador constante', 'Completa 5 quizzes.', 'silver', 5, (c) => c.stats.quizzesPlayed),
