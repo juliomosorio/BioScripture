@@ -86,6 +86,7 @@
     </footer>
 
     <ToastHost />
+    <PwaPrompt />
 
   </div>
 </template>
